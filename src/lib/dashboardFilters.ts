@@ -332,41 +332,46 @@ export async function resolveDashboardFilters(
 
   const hasUserFilter = !explicitUserNone && (userIds.length > 0 || includeUnassigned);
 
-  // Months/Years -> effective periods (Cartesian). Sentinel [-1] means "all".
-  const monthsAll = !!(state.months && state.months.length === 1 && state.months[0] === -1);
-  const yearsAll = !!(state.years && state.years.length === 1 && state.years[0] === -1);
-  let periods: string[] = [];
+  // Months/Years -> effective periods. `null` = no restriction, `[]` = no
+  // selection. These must stay distinct: all+all is unrestricted, while Clear
+  // on either axis matches nothing. Sentinel [-1] means "all" on that axis.
+  const isAll = (vals: number[] | null) => !!vals && vals.length === 1 && vals[0] === -1;
+  const isNone = (vals: number[] | null) => !!vals && vals.length === 0;
+  const validMonths = (vals: number[] | null) =>
+    uniq((vals ?? [currentMonth()]).filter((m) => m >= 1 && m <= 12)).sort((a, b) => a - b);
+  const validYears = (vals: number[] | null) =>
+    uniq((vals ?? [currentYear()]).filter((y) => y >= 1970 && y <= 2100)).sort((a, b) => a - b);
+  const periodKey = (y: number, m: number) => `${y}-${String(m).padStart(2, "0")}`;
+
+  const allMonthNums = [1,2,3,4,5,6,7,8,9,10,11,12];
+  let periods: string[] | null = [];
   let selectedMonths: number[] | null = null;
   let selectedYears: number[] | null = null;
 
-  const allMonthNums = [1,2,3,4,5,6,7,8,9,10,11,12];
-
-  if (monthsAll && yearsAll) {
-    periods = []; // all periods
+  if (isNone(state.months) || isNone(state.years)) {
+    periods = [];
+    selectedMonths = validMonths(state.months);
+    selectedYears = validYears(state.years);
+  } else if (isAll(state.months) && isAll(state.years)) {
+    periods = null;
     selectedMonths = null;
     selectedYears = null;
-  } else if (monthsAll && !yearsAll) {
-    const ys = uniq((state.years ?? [currentYear()]).filter((y) => y >= 1970 && y <= 2100)).sort((a,b)=>a-b);
-    selectedMonths = null; // all months
-    selectedYears = ys.length ? ys : [currentYear()];
-    periods = (selectedYears).flatMap((y) => allMonthNums.map((m) => `${y}-${String(m).padStart(2, "0")}`));
-  } else if (!monthsAll && yearsAll) {
-    // All available years x selected months
-    const ms = uniq((state.months ?? [currentMonth()]).filter((m) => m >= 1 && m <= 12)).sort((a,b)=>a-b);
+  } else if (isAll(state.months)) {
+    selectedMonths = null;
+    selectedYears = validYears(state.years);
+    periods = selectedYears.flatMap((y) => allMonthNums.map((m) => periodKey(y, m)));
+  } else if (isAll(state.years)) {
+    selectedMonths = validMonths(state.months);
+    selectedYears = null;
     const availYears = await getAvailableYears(client);
-    selectedMonths = ms.length ? ms : [currentMonth()];
-    selectedYears = null; // all years
     const ys = availYears.length ? availYears : [currentYear()];
-    periods = ys.flatMap((y) => selectedMonths!.map((m) => `${y}-${String(m).padStart(2, "0")}`));
+    periods = ys.flatMap((y) => selectedMonths!.map((m) => periodKey(y, m)));
   } else {
-    const ms = uniq((state.months && state.months.length ? state.months : [currentMonth()]).filter((m) => m >= 1 && m <= 12)).sort((a,b)=>a-b);
-    const ys = uniq((state.years && state.years.length ? state.years : [currentYear()]).filter((y) => y >= 1970 && y <= 2100)).sort((a,b)=>a-b);
-    selectedMonths = ms.length ? ms : [currentMonth()];
-    selectedYears = ys.length ? ys : [currentYear()];
-    periods = selectedYears.flatMap((y) => selectedMonths!.map((m) => `${y}-${String(m).padStart(2, "0")}`));
-    periods = uniq(periods).sort();
+    selectedMonths = validMonths(state.months);
+    selectedYears = validYears(state.years);
+    periods = uniq(selectedYears.flatMap((y) => selectedMonths!.map((m) => periodKey(y, m)))).sort();
   }
-  const periodRange = periods.length > 0 ? getPeriodsRange(periods) : null;
+  const periodRange = periods && periods.length > 0 ? getPeriodsRange(periods) : null;
 
   // Labels
   let workspaceLabel = "Ongoing Workspaces";
@@ -392,7 +397,6 @@ export async function resolveDashboardFilters(
     if (periods === null && !selectedMonths && !selectedYears) return "All periods";
     const mLabel = selectedMonths === null ? "All months" : selectedMonths.length === 0 ? "No months" : selectedMonths.map((m) => MONTH_NAMES[m - 1]).join(", ");
     const yLabel = selectedYears === null ? "All years" : selectedYears.length === 0 ? "No years" : selectedYears.join(", ");
-    if (periods === null && !selectedMonths && !selectedYears) return "All periods";
     return `${mLabel} ${yLabel}`.trim();
   })();
   const userLabel = !hasUserFilter
@@ -422,13 +426,54 @@ export async function resolveDashboardFilters(
   };
 }
 
-/** Date is within any of the selected month periods (by local month/year). null periods = unrestricted. */
-export function inSelectedPeriods(date: Date | null | undefined, periods: string[] | null): boolean {
-  if (!date) return false;
-  if (periods === null) return true;
-  if (periods.length === 0) return false;
-  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-  return periods.includes(key);
+/** The task's original start date — never its completion or modification date. */
+export interface TaskStartDate {
+  startDate?: Date | string | null;
+}
+
+/**
+ * Extract month/year from the task's original startDate. Date-only values are
+ * read with UTC accessors so a stored YYYY-MM-DD never shifts into the previous
+ * month in a negative UTC offset; timestamped values use local components,
+ * matching the rest of the app.
+ */
+function startMonthYear(value: Date | string | null | undefined): { month: number; year: number } | null {
+  if (typeof value === "string") {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (!m) return null;
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    // Out-of-range years (e.g. a stored 0026) are invalid task data, not
+    // 2026. They must never be coerced into a selected year.
+    return month >= 1 && month <= 12 && year >= 1970 && year <= 2100 ? { month, year } : null;
+  }
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  const dateOnly = d.getUTCHours() === 0 && d.getUTCMinutes() === 0
+    && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0;
+  const year = dateOnly ? d.getUTCFullYear() : d.getFullYear();
+  const month = dateOnly ? d.getUTCMonth() + 1 : d.getMonth() + 1;
+  return month >= 1 && month <= 12 && year >= 1970 && year <= 2100 ? { month, year } : null;
+}
+
+/**
+ * Month and Year are independent multi-selects over the task's original start
+ * date: OR within each axis, AND between the two. All Periods is unrestricted;
+ * null/missing/invalid start dates cannot match a specific selection.
+ */
+export function taskInSelectedPeriods(
+  task: TaskStartDate,
+  months: number[] | null,
+  years: number[] | null,
+): boolean {
+  if (months === null && years === null) return true; // All periods
+  if (months !== null && months.length === 0) return false;
+  if (years !== null && years.length === 0) return false;
+  const start = startMonthYear(task.startDate);
+  if (!start) return false;
+  return (months === null || months.includes(start.month))
+    && (years === null || years.includes(start.year));
 }
 
 /** Get available years for dashboard year filter (2026 through 2031). */

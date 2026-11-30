@@ -1,6 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { deriveTimerState } from "./timerState";
-import type { ResolvedDashboardFilters } from "./dashboardFilters";
+import { taskInSelectedPeriods, type ResolvedDashboardFilters } from "./dashboardFilters";
 
 type StatusBucket = "todo" | "in_progress" | "dev_done" | "testing" | "reopen" | "done";
 
@@ -216,7 +216,7 @@ export async function dashboardSummary(
 
   if (projectIds.length === 0) return emptySummary();
 
-  const tasks = await client.task.findMany({
+  const originalTasks = await client.task.findMany({
     where: { projectId: { in: projectIds } },
     include: {
       status: { select: { id: true, name: true, color: true, category: true, timerRole: true } },
@@ -226,6 +226,16 @@ export async function dashboardSummary(
       project: { select: { id: true, key: true, name: true } },
     },
   });
+
+  // Filter the original complete task set once using each task's original
+  // startDate (never endDate/dueAt/updatedAt). Each task is checked once, so
+  // the result cannot contain duplicates.
+  const tasks = originalTasks.filter((t) =>
+    taskInSelectedPeriods(
+      { startDate: t.startDate },
+      filters.selectedMonths,
+      filters.selectedYears,
+    ));
 
   const board = computeDashboardCounts(
     tasks,
