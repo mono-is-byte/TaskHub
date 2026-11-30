@@ -1,0 +1,331 @@
+/*
+ * TaskHub — centralized browser-print stylesheet
+ *
+ * Loaded from the root layout AFTER globals.css. Everything print-specific
+ * lives here so pages keep their normal desktop markup. A few `print-*`
+ * classes below are only hooks for the handful of containers whose screen
+ * behaviour (inline widths, horizontal scrolling, fixed list heights) cannot
+ * be corrected generically.
+ *
+ * A4 landscape at 8mm margins gives ~1062 x 733 CSS px of printable area.
+ * That is above the app's `lg` breakpoint (1024px) and below `xl`, so the
+ * existing desktop responsive classes apply without a custom print width.
+ */
+
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
+/* Content that is intentionally collapsed/truncated on screen but still
+   belongs in the printed record (e.g. extra table notes). */
+.print-only {
+  display: none !important;
+}
+
+@media print {
+  /* Printers should receive the light desktop palette even when the user is
+     in dark mode. These are the exact light tokens from globals.css. */
+  :root,
+  .dark {
+    color-scheme: light;
+    --canvas: #F3F5FB;
+    --surface: #FFFFFF;
+    --surface-strong: #FFFFFF;
+    --surface-popover: #FFFFFF;
+    --surface-elevated: #FFFFFF;
+    --sidebar-bg: #F8FAFF;
+    --text: #111827;
+    --text-secondary: #374151;
+    --muted: #6B7280;
+    --text-on-primary: #FFFFFF;
+    --text-on-accent: #111827;
+    --line: #E5E7EB;
+    --line-strong: #D1D5DB;
+    --focus-ring: #708AF4;
+    --shadow-sm: 0 1px 2px 0 rgba(17, 24, 39, 0.06);
+    --shadow-md: 0 8px 24px -12px rgba(17, 24, 39, 0.18);
+    --shadow-lg: 0 16px 40px -16px rgba(17, 24, 39, 0.22);
+    --accent: #708AF4;
+    --accent-strong: #5A76E8;
+    --accent-soft: rgba(112, 138, 244, 0.12);
+    --accent-soft-hover: rgba(112, 138, 244, 0.18);
+    --accent-border: rgba(112, 138, 244, 0.35);
+    --highlight-soft: rgba(237, 194, 17, 0.16);
+    --highlight-border: rgba(237, 194, 17, 0.45);
+    --success: #16A34A;
+    --success-soft: rgba(22, 163, 74, 0.12);
+    --warning: #EDC211;
+    --warning-soft: rgba(237, 194, 17, 0.16);
+    --error: #EF4444;
+    --error-soft: rgba(239, 68, 68, 0.12);
+    --info: #708AF4;
+    --info-soft: rgba(112, 138, 244, 0.12);
+    --status-todo: #64748B;
+    --status-inprogress: #708AF4;
+    --status-completed: #16A34A;
+    --status-devdone: #EDC211;
+    --status-testing: #A855F7;
+    --status-reopen: #EF4444;
+    --priority-critical: #EF4444;
+    --priority-high: #F97316;
+    --priority-medium: #EDC211;
+    --priority-low: #708AF4;
+    --hol-weekly: #FFF2F2;
+    --hol-holiday: #FBDADA;
+    --hol-exception: #FFF2CC;
+    --row-hover: #F8FAFF;
+    --row-selected-bg: rgba(112, 138, 244, 0.12);
+    --row-selected-bar: #708AF4;
+    --glass-tint: 255 255 255;
+    --glass-alpha: 1;
+    --glass-alpha-strong: 1;
+    --glass-alpha-soft: 1;
+    --glass-border: #E5E7EB;
+    --glass-highlight: #FFFFFF;
+    --glass-blur: 0px;
+    --glass-saturate: 1;
+    --glass-shadow: var(--shadow-md);
+    --glass-shadow-lg: var(--shadow-lg);
+    --glass-inner: inset 0 0 0 transparent;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+  }
+
+  /* The desktop shell is the print shell. These hooks are added in
+     (app)/layout.tsx; the print-aware ViewportSwitch guarantees that tree is
+     the one mounted while printing. */
+  .print-app {
+    display: block !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .print-main {
+    display: block !important;
+    flex: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    /* Paper margins already supply the whitespace; screen padding would waste
+       a large part of each printed page. */
+    padding: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+  .print-main-inner {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* App chrome and transient UI have no meaning on paper. Page headings,
+     page-level tabs/filters, tables, cards and all content stay visible. */
+  #app-sidebar,
+  .sb-toggle,
+  header,
+  footer,
+  nav[aria-label="Main navigation"],
+  .print-hide,
+  [role="dialog"],
+  [role="menu"],
+  [role="listbox"],
+  .fixed {
+    display: none !important;
+  }
+
+  /* Screen-only responsive guard and collapsed-rail rules must not affect
+     print; the sidebar itself is hidden above. */
+  html[data-sb] .sb-aside > nav,
+  html[data-sb="collapsed"] .sb-aside {
+    margin: 0 !important;
+    width: auto !important;
+  }
+
+  /* Remove viewport-height and scroll-container limits so the *whole* page
+     flows onto as many sheets as it needs. Attribute selectors intentionally
+     cover Tailwind v4 utility class names without duplicating them in CSS. */
+  [class*="overflow-"],
+  [class*="scroll-thin"],
+  [class*="scroll-fade-bottom"],
+  [data-dash-scroll] {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  [class*="max-h-"] {
+    max-height: none !important;
+  }
+  [class*="h-["] {
+    height: auto !important;
+  }
+  [style*="max-height"] {
+    max-height: none !important;
+  }
+  [data-dash-scroll] {
+    height: auto !important;
+    overflow: visible !important;
+    overscroll-behavior: auto !important;
+    touch-action: auto !important;
+  }
+  [data-dash-scroll] + [aria-hidden="true"] {
+    display: none !important;
+  }
+
+  /* Sticky screen headers are unnecessary (and harmful) once the document is
+     paginated. Real table headers repeat via table-header-group below. */
+  [class*="sticky"],
+  thead th,
+  th {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: auto !important;
+  }
+
+  /* Paginate naturally: keep headings with their following block, keep rows
+     intact, and repeat table headers on every page. Avoid break-inside:avoid
+     on large page containers, which creates blank pages. */
+  h1, h2, h3, h4, h5, h6 {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tfoot {
+    display: table-footer-group;
+  }
+  table {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  tr,
+  th,
+  td,
+  li,
+  article,
+  .tt-kpi {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+  img,
+  svg {
+    max-width: 100% !important;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* Dashboard: hide only the interactive filter/export buttons. The title,
+     welcome line, role badge, KPI grid, charts and list cards all print. */
+  .print-dashboard-filter-export {
+    display: none !important;
+  }
+
+  /* Table: saved on-screen column widths would overflow the paper. Reflow the
+     wide table to the printable width and wrap long cell content instead of
+     clipping or truncating it. */
+  .print-table {
+    table-layout: auto !important;
+    width: 100% !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+  .print-table th {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+  .print-table th,
+  .print-table td {
+    width: auto !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    padding: 2px 3px !important;
+  }
+  .print-table .truncate {
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
+  .print-table td[data-col="description"],
+  .print-table td[data-col="title"] {
+    min-width: 110px !important;
+  }
+  .print-table select,
+  .print-table input:not([type="checkbox"]) {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    font-size: 10px !important;
+  }
+
+  /* Board: keep the desktop status columns, but wrap them instead of forcing
+     a horizontal scrollbar that would cut columns off the paper. */
+  .print-board-lanes {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 6px !important;
+  }
+  .print-board-lanes > div {
+    flex: 0 0 calc((100% - 12px) / 3) !important;
+    width: calc((100% - 12px) / 3) !important;
+    min-width: 0 !important;
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  /* Timeline: the screen chart is intentionally wider than the viewport and
+     scrolls. Zoom the existing desktop chart once so its full axis fits the
+     paper without changing the on-screen layout. */
+  .timeline-print {
+    overflow: visible !important;
+    padding: 0 !important;
+    zoom: 0.68 !important;
+  }
+
+  /* Profile sessions use an absolutely positioned scroll area on md+ screens;
+     print every session row in normal document flow. */
+  .print-profile-sessions {
+    position: static !important;
+    inset: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* A few dark-mode rules set literal colours; neutralize them for paper. */
+  .dark .tt-btn:active {
+    background: #EEF2FF !important;
+  }
+  .dark .tt-input:disabled {
+    background: #F9FAFB !important;
+  }
+}

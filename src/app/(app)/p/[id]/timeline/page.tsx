@@ -180,7 +180,7 @@ export default function TimelinePage() {
       )}
 
       {visible && (
-        <div className="tt-card overflow-x-auto p-2" ref={scrollerRef}>
+        <div className="tt-card overflow-x-auto p-2 timeline-print" ref={scrollerRef}>
           <div
             className="grid items-center gap-2 border-b border-line pb-1 text-[10px] font-semibold uppercase text-muted"
             style={{ gridTemplateColumns: `${LEFT_COLS} ${schedulePx}px`, width: "max-content", minWidth: "100%" }}

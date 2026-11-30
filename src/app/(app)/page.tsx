@@ -251,33 +251,35 @@ export default async function MyWorkPage({ searchParams }: { searchParams: Promi
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <DashboardFilterBar
-            workspaces={accessibleProjects.map((p: any) => ({ id: p.id, key: p.key, name: p.name, isCompleted: !!p.isCompleted }))}
-            availableYears={availableYears}
-            users={userOptions}
-            canFilterUsers={canFilterUsers}
-            isRegularUser={isRegularUser}
-            viewerId={user.id}
-          />
-          <DashboardExport
-            queryString={queryString}
-            scopeKey={resolved.projects.length === 1 ? resolved.projects[0].key : "dashboard"}
-            workspaceLabel={resolved.workspaceLabel}
-            periodLabel={resolved.periodLabel}
-            userLabel={resolved.userLabel}
-            summary={summary}
-            assigned={assigned.map(lite)}
-            qaQueue={qaQueue.map(lite)}
-            overdue={overdue.map(lite)}
-            recent={recent.map((a: any) => ({
-              key: taskKey(a.task.project.key, a.task.serial),
-              title: a.task.title,
-              action: activityLabel(a),
-              actor: a.actor?.name ?? "system",
-              when: new Date(a.createdAt).toISOString().slice(0, 16).replace("T", " "),
-            }))}
-            taskDetails={taskDetails.map(detailLite)}
-          />
+          <div className="flex flex-wrap items-center gap-2 print-dashboard-filter-export">
+            <DashboardFilterBar
+              workspaces={accessibleProjects.map((p: any) => ({ id: p.id, key: p.key, name: p.name, isCompleted: !!p.isCompleted }))}
+              availableYears={availableYears}
+              users={userOptions}
+              canFilterUsers={canFilterUsers}
+              isRegularUser={isRegularUser}
+              viewerId={user.id}
+            />
+            <DashboardExport
+              queryString={queryString}
+              scopeKey={resolved.projects.length === 1 ? resolved.projects[0].key : "dashboard"}
+              workspaceLabel={resolved.workspaceLabel}
+              periodLabel={resolved.periodLabel}
+              userLabel={resolved.userLabel}
+              summary={summary}
+              assigned={assigned.map(lite)}
+              qaQueue={qaQueue.map(lite)}
+              overdue={overdue.map(lite)}
+              recent={recent.map((a: any) => ({
+                key: taskKey(a.task.project.key, a.task.serial),
+                title: a.task.title,
+                action: activityLabel(a),
+                actor: a.actor?.name ?? "system",
+                when: new Date(a.createdAt).toISOString().slice(0, 16).replace("T", " "),
+              }))}
+              taskDetails={taskDetails.map(detailLite)}
+            />
+          </div>
           <span className={`rounded-full border px-2.5 py-1 ${TY.filter} ${user.isSuperAdmin ? "border-[rgba(237,194,17,0.45)] bg-[rgba(237,194,17,0.16)] text-[#111827] dark:text-[#EDC211]" : "border-line bg-surface text-muted"}`}>
             {roleLabel}
           </span>

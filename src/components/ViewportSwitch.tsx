@@ -9,16 +9,51 @@ import { useSyncExternalStore, type ReactNode } from "react";
  * mounted at a time, selected here by a JS media-query subscription (never by
  * CSS). The breakpoint is the app's existing `lg` cutoff — the same one the old
  * sidebar drawer used.
+ *
+ * Printing is a special case. Chrome/Edge evaluate responsive media queries at
+ * the paper width, so a narrow browser window would otherwise mount the mobile
+ * tree in Print Preview. During print we force the desktop tree; print.css then
+ * hides app chrome and lets all content flow across pages.
  */
 const MOBILE_QUERY = "(max-width: 1023.98px)";
+const PRINT_QUERY = "print";
+
+let printing = false;
 
 function subscribe(callback: () => void) {
-  const mq = window.matchMedia(MOBILE_QUERY);
-  mq.addEventListener("change", callback);
-  return () => mq.removeEventListener("change", callback);
+  const mobileMq = window.matchMedia(MOBILE_QUERY);
+  const printMq = window.matchMedia(PRINT_QUERY);
+
+  const onMobileChange = () => callback();
+  const onPrintChange = () => {
+    printing = printMq.matches;
+    callback();
+  };
+  const onBeforePrint = () => {
+    printing = true;
+    callback();
+  };
+  const onAfterPrint = () => {
+    printing = printMq.matches;
+    callback();
+  };
+
+  mobileMq.addEventListener("change", onMobileChange);
+  printMq.addEventListener("change", onPrintChange);
+  window.addEventListener("beforeprint", onBeforePrint);
+  window.addEventListener("afterprint", onAfterPrint);
+
+  return () => {
+    mobileMq.removeEventListener("change", onMobileChange);
+    printMq.removeEventListener("change", onPrintChange);
+    window.removeEventListener("beforeprint", onBeforePrint);
+    window.removeEventListener("afterprint", onAfterPrint);
+  };
 }
 
 function getSnapshot(): boolean {
+  // Desktop is the canonical print layout regardless of window width.
+  if (printing || window.matchMedia(PRINT_QUERY).matches) return false;
   return window.matchMedia(MOBILE_QUERY).matches;
 }
 
@@ -31,7 +66,7 @@ function getServerSnapshot(): boolean {
   return false;
 }
 
-/** True below the `lg` breakpoint. Shared by the switcher and page headers. */
+/** True below the `lg` breakpoint, except while printing. */
 export function useIsMobile(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

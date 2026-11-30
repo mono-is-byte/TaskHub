@@ -305,7 +305,7 @@ export default function BoardPage() {
       {lanes.map((l) => (
         <Fragment key={l.name || "all"}>
           {l.name && <h3 className="mb-1 mt-2 text-sm font-semibold">{l.name}</h3>}
-          <div className="flex gap-2 overflow-x-auto pb-2">
+          <div className="flex gap-2 overflow-x-auto pb-2 print-board-lanes">
             {lookups.statuses.map((s) => {
               const col = l.cards.filter((c) => c.statusId === s.id).sort((a, b) => a.position - b.position || a.serial - b.serial);
               const limit = wipLimits[s.id];

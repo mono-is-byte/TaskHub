@@ -489,7 +489,7 @@ export default function ProfilePage() {
             <p className="text-xs text-muted">No active sessions found.</p>
           ) : (
             <ul
-              className="scroll-thin flex max-h-72 flex-col gap-2 overflow-y-auto overscroll-contain pr-1 md:absolute md:inset-0 md:max-h-none"
+              className="scroll-thin flex max-h-72 flex-col gap-2 overflow-y-auto overscroll-contain pr-1 md:absolute md:inset-0 md:max-h-none print-profile-sessions"
               role="region"
               aria-label="Active sessions"
               tabIndex={0}

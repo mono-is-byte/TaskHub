@@ -61,7 +61,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const themeSync = <ThemeSync profileTheme={user.theme} />;
 
   const desktop = (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen print-app">
       {/* Sidebar change request: ONE fixed toggle that follows the rail edge and
           collapses the desktop sidebar to an icon rail. State lives on
           <html data-sb> (restored before paint by the root layout's inline
@@ -103,8 +103,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       </aside>
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col p-4 pt-4 md:px-6">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col p-4 pt-4 md:px-6 print-main">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col print-main-inner">{children}</div>
         <AppFooter />
       </main>
     </div>

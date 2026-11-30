@@ -83,6 +83,9 @@ export default function AdminAuditPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      {/* The desktop shell normally gets this title from the sidebar. Print
+          hides the sidebar, so give the printed page its own heading. */}
+      <h1 className="tt-title print-only mb-4">Audit Log</h1>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="text-[12px] sm:text-[11px] text-muted">Showing the latest {limit} events</span>
       </div>

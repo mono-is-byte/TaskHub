@@ -511,7 +511,9 @@ input[type="radio"] {
    first paint) so refreshing on a phone never flashes the sidebar, its
    floating toggle or the desktop page heading. After hydration the mobile
    shell is mounted instead and none of these elements exist. */
-@media (max-width: 1023.98px) {
+/* Screen-only: printing uses the A4 landscape width and must not let this
+   pre-hydration mobile guard hide desktop-only page headings. */
+@media screen and (max-width: 1023.98px) {
   #app-sidebar,
   .sb-toggle,
   .vp-desktop-only { display: none; }

@@ -295,12 +295,12 @@ function NotesCell({ t }: { t: Task }) {
   if (notes.length === 0) return <span className="text-muted">—</span>;
   return (
     <span className="block max-w-60 cursor-pointer" title={tip}>
-      {shown.map((n) => (
-        <span key={n.id} className="block truncate text-xs">
+      {notes.map((n, i) => (
+        <span key={n.id} className={`block truncate text-xs ${i >= shown.length ? "print-only" : ""}`}>
           <span className="font-medium text-muted">{n.n}.</span> {noteText(n)}
         </span>
       ))}
-      {more > 0 && <span className="text-xs text-muted">+{more} more</span>}
+      {more > 0 && <span className="text-xs text-muted print-hide">+{more} more</span>}
     </span>
   );
 }
@@ -730,7 +730,7 @@ export default function TablePage() {
         className={`tt-row border-b border-line ${isSelected ? "row-selected" : ""} ${t.status.category === "done" ? "task-row-done" : ""}`}
         aria-selected={isSelected}
         style={{ background: isSelected ? "var(--row-selected-bg)" : `${t.status.color}14` }}>
-        <td className="w-8 px-2 py-1"><input type="checkbox" checked={isSelected}
+        <td className="w-8 px-2 py-1 print-hide"><input type="checkbox" checked={isSelected}
           aria-label={`Select ${t.key}`}
           onChange={(e) => setSelected((s) => { const n = new Set(s); if (e.target.checked) n.add(t.id); else n.delete(t.id); return n; })}
           onKeyDown={(e) => { if (e.key === " ") { e.preventDefault(); setSelected((s) => { const n = new Set(s); if (s.has(t.id)) n.delete(t.id); else n.add(t.id); return n; }); } }}
@@ -741,7 +741,7 @@ export default function TablePage() {
             {cell(t, c)}
           </td>
         ))}
-        <td className="whitespace-nowrap px-2 py-1 text-right">
+        <td className="whitespace-nowrap px-2 py-1 text-right print-hide">
           <TaskMenu
             projectId={projectId}
             taskId={t.id}
@@ -1150,10 +1150,10 @@ export default function TablePage() {
 
       <div className="tt-card overflow-hidden">
         <div className="max-h-[70vh] overflow-auto">
-          <table className="tt-table text-xs">
+          <table className="tt-table text-xs print-table">
             <thead>
               <tr>
-                <th className="sticky top-0 z-10 w-8 border-b border-line bg-surface px-2 py-1.5">
+                <th className="sticky top-0 z-10 w-8 border-b border-line bg-surface px-2 py-1.5 print-hide">
                   <input type="checkbox"
                     ref={(el) => { if (el) el.indeterminate = sorted.length > 0 && sorted.some((t) => selected.has(t.id)) && !sorted.every((t) => selected.has(t.id)); }}
                     checked={sorted.length > 0 && sorted.every((t) => selected.has(t.id))}
@@ -1181,7 +1181,7 @@ export default function TablePage() {
                     >|</span>
                   </th>
                 ))}
-                <th className="sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-2 py-1.5 text-right text-[11px] font-semibold uppercase tracking-wide text-muted">Actions</th>
+                <th className="sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-2 py-1.5 text-right text-[11px] font-semibold uppercase tracking-wide text-muted print-hide">Actions</th>
               </tr>
             </thead>
             <tbody>
