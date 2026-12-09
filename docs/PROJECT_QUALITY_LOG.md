@@ -1,5 +1,5 @@
 # TaskHub – Project Quality Log
-Last updated: 2026-12-01 | Version/commit: e96aa650 (main, local workspace has uncommitted Session 4 changes)
+Last updated: 2026-12-09 | Version/commit: e96aa650 (main, local workspace has uncommitted changes)
 
 > Reorganized per maintenance protocol. All original entries preserved verbatim in [Appendix A](#appendix-a--preserved-original-log-verbatim). IDs in sections 2-6 are permanent; legacy SEC/BUG/IMP/TEST/HB IDs are cross-referenced.
 
@@ -8,16 +8,17 @@ Last updated: 2026-12-01 | Version/commit: e96aa650 (main, local workspace has u
 | Category | Total | Done | In progress | Open |
 |---|---:|---:|---:|---:|
 | Features | 25 | 25 | 0 | 0 |
-| Bugs | 26 | 25 | 0 | 1 |
+| Bugs | 27 | 26 | 0 | 1 |
 | Issues | 6 | 0 | 0 | 6 |
 | Refactors | 12 | 12 | 0 | 0 |
 
-Quality health: No open critical bugs in the current codebase; 291/291 tests pass and build is clean. Biggest risks are BUG-012 (owner decision on live role-data drift), un-run Turso migration for member overrides, and missing browser end-to-end checks for new Permissions dialog/SEC-010/SEC-011 negative paths.
+Quality health: No open critical bugs in the current codebase; 313/313 tests pass and build is clean. Biggest risks are BUG-012 (owner decision on live role-data drift), un-run Turso migration for member overrides, and missing browser end-to-end checks for new Permissions dialog/SEC-010/SEC-011 negative paths.
 
 ## 2. Timeline (newest first)
 
 | Date | Type | ID | What changed (1 line) | Files/Area | Status |
 |---|---|---|---|---|---|
+| 2026-12-09 | Fix | B-027 | Workload showed 0h for everyone (columns started at the current week; ON-day exceptions dropped); weeks now follow task dates and hours spread by date+time over working days | Workload | ✅ Done |
 | 2026-12-01 | Refactor | R-012 | Reorganized quality log into permanent lifetime structure; preserved all prior entries | docs/PROJECT_QUALITY_LOG.md | ✅ Done |
 | 2026-12-01 | Fix | B-022 | Implemented IMP-001 individual per-member project overrides with anti-escalation | Roles & Permissions | ✅ Done |
 | 2026-12-01 | Fix | B-021 | Closed SEC-003…SEC-011 and BUG-003…BUG-011 authorization/field-rule gaps | Roles & Permissions / API | ✅ Done |
@@ -60,7 +61,7 @@ Quality health: No open critical bugs in the current codebase; 291/291 tests pas
 | F-009 | Calendar month/week, holidays, working-day exceptions, PDF | Calendar | 2026-10-15 | ✅ Done | Ranges/exceptions expanded 2026-10-18. |
 | F-010 | Dashboard KPIs, charts, lists, export | Dashboard | 2026-10-15 | ✅ Done | Month/Year filter corrected 2026-11-30 (F-025). |
 | F-011 | Reports with QA queue, estimate vs actual, overdue, PDF | Reports | 2026-10-15 | ✅ Done | `view_reports` server guard added 2026-12-01 (B-021). |
-| F-012 | Workload view with capacity/holidays/exceptions | Workload | 2026-10-18 | ✅ Done | Confirmed by PLAN/CHANGELOG. |
+| F-012 | Workload view with capacity/holidays/exceptions | Workload | 2026-10-18 | ✅ Done | Confirmed by PLAN/CHANGELOG. Fixed 2026-12-09 (B-027). |
 | F-013 | Import/export (CSV/XLSX) with field rules | Data | 2026-10-17 (unverified) | ✅ Done | Import rule bypass fixed 2026-12-01 (B-021). |
 | F-014 | Audit log and admin role/user management | Audit Log / Admin | 2026-10-17 (unverified) | ✅ Done | Mobile card view 2026-11-23; retention configurable 2026-12-01. |
 | F-015 | Per-project multi-role membership, union perms, field rules | Roles & Permissions | 2026-10-14 | ✅ Done | Core permission model; later hardened. |
@@ -105,6 +106,7 @@ Quality health: No open critical bugs in the current codebase; 291/291 tests pas
 | B-024 | Role changes not broadcast to open clients (BUG-008) | Low | 2026-11-30 | 2026-12-01 | No SSE publish on role CRUD | Published `roles_changed`; lookups refresh on events/focus | ✅ Verified |
 | B-025 | Audit history pruned after 25 events (BUG-009) | Low | 2026-11-30 | 2026-12-01 | Hardcoded retention | Default 200, configurable `AUDIT_RETENTION`, min 25 | ✅ Verified |
 | B-026 | Live role data drift in local DB (BUG-012) | Medium | 2026-11-30 | — | Historical/manual role data divergence | No auto-fix; owner decision required before normalizing live data | 🐞 Open |
+| B-027 | Workload planned hours always 0h; ON-day exceptions ignored | High | 2026-12-09 | 2026-12-09 | Week columns only started at the current week (all tasks were older), and the holiday feed's exception strings didn't match the helper's expected shape | Weeks now span task dates + current week; task dates read exactly like Board/Table; time-weighted split over working days; 27 workload tests | ✅ Verified |
 
 ## 5. Issues & Technical Debt
 
