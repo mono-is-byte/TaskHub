@@ -89,6 +89,16 @@ model LoginAttempt {
   @@index([identifier, createdAt])
 }
 
+/// Cross-instance fixed-window counters for security-sensitive rate limits
+/// (see src/lib/rateLimit.ts). The runtime also creates this table lazily with
+/// portable SQLite SQL, so the limiter keeps working before the migration is
+/// applied. The model keeps Prisma's schema history in sync.
+model RateLimitBucket {
+  key     String @id
+  count   Int    @default(1)
+  resetAt BigInt
+}
+
 model PasswordReset {
   id        String    @id @default(cuid())
   tokenHash String    @unique

@@ -87,6 +87,9 @@ export function serializeTask<T extends Record<string, unknown>>(prefix: string,
  * server response, and a bare transaction row (no `status`/`priority`/`key`)
  * crashed the table's row renderer and left stale status names after edits.
  */
+/** Upper bound on rows scanned by a free-text search (projection-light). */
+const SEARCH_SCAN_LIMIT = 5000;
+
 const TASK_ROW_INCLUDE = {
   status: true, priority: true, type: true,
   assignee: { select: { id: true, name: true, username: true, avatarUrl: true } },
@@ -213,34 +216,64 @@ export async function listTasks(client: PrismaClient, ctx: TaskContext, filters:
   if (filters.label) where.labels = { contains: `"${filters.label}"` };
 
   const take = Math.min(filters.take ?? 200, 1000);
-  const [total, rows] = await Promise.all([
-    client.task.count({ where: where as never }),
-    client.task.findMany({
-      where: where as never,
-      include: TASK_ROW_INCLUDE,
-      orderBy: [{ status: { position: "asc" } }, { position: "asc" }, { serial: "asc" }],
-      take: filters.search ? 5000 : take,
-      skip: filters.search ? 0 : (filters.skip ?? 0),
-    }),
-  ]);
 
-  let tasks = rows;
   if (filters.search) {
-    const q = filters.search;
-    tasks = rows.filter((r) =>
+    // Search scans a bounded, projection-light set: title/description/branch/
+    // epic/key only. The relation-heavy include (comments, stage times, users,
+    // links) is then loaded for at most `take` matching rows — never for the
+    // whole scan — so a search cannot make the server load thousands of
+    // relation graphs (OWASP API4).
+    const matchPattern = filters.search;
+    const scan = await client.task.findMany({
+      where: where as never,
+      select: {
+        id: true, title: true, description: true, gitBranch: true, serial: true,
+        epic: { select: { name: true } },
+      },
+      orderBy: [{ status: { position: "asc" } }, { position: "asc" }, { serial: "asc" }],
+      take: SEARCH_SCAN_LIMIT,
+    });
+    const matched = scan.filter((r) =>
       matchesSearch(
         taskSearchText({
           title: r.title, description: r.description,
           epicName: r.epic?.name,
           gitBranch: r.gitBranch, key: `${ctx.projectKey}-${r.serial}`,
         }),
-        q,
+        matchPattern,
       ),
     );
+    const pageIds = matched.slice(0, take).map((r) => r.id);
+    const full = pageIds.length
+      ? await client.task.findMany({ where: { id: { in: pageIds } }, include: TASK_ROW_INCLUDE })
+      : [];
+    const byId = new Map(full.map((t) => [t.id, t]));
+    const rows = pageIds.map((id) => byId.get(id)).filter((t): t is NonNullable<typeof t> => Boolean(t));
+    return {
+      total: matched.length,
+      tasks: rows.map((t) =>
+        stripHiddenFields(
+          serializeTask(ctx.projectKey, ctx.hoursPerDay, t as unknown as Record<string, unknown>),
+          ctx.membership.fieldRules,
+        ),
+      ),
+    };
   }
+
+  const [total, rows] = await Promise.all([
+    client.task.count({ where: where as never }),
+    client.task.findMany({
+      where: where as never,
+      include: TASK_ROW_INCLUDE,
+      orderBy: [{ status: { position: "asc" } }, { position: "asc" }, { serial: "asc" }],
+      take,
+      skip: filters.skip ?? 0,
+    }),
+  ]);
+
   return {
-    total: filters.search ? tasks.length : total,
-    tasks: tasks.slice(0, take).map((t) =>
+    total,
+    tasks: rows.map((t) =>
       stripHiddenFields(
         serializeTask(ctx.projectKey, ctx.hoursPerDay, t as unknown as Record<string, unknown>),
         ctx.membership.fieldRules,

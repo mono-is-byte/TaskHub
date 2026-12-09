@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { fail, ok, readJson, requireMember } from "@/lib/api";
 import { db } from "@/lib/db";
+import { SAVED_VIEW_CONFIG_LIMITS, jsonLimitsViolation } from "@/lib/jsonLimits";
+
+/** Saved views are small UI presets; cap count and config size per user/project. */
+const MAX_VIEWS_PER_USER = 50;
+const MAX_VIEW_BODY_BYTES = 64 * 1024;
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -27,10 +32,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const auth = await requireMember(req, id, "view_project");
   if ("response" in auth) return auth.response;
-  const { value, error } = await readJson(req);
+  const { value, error } = await readJson(req, MAX_VIEW_BODY_BYTES);
   if (error) return error;
   const parsed = Body.safeParse(value);
   if (!parsed.success) return fail(400, "validation", "Name and config required.");
+  const configProblem = jsonLimitsViolation(parsed.data.config, SAVED_VIEW_CONFIG_LIMITS);
+  if (configProblem) return fail(400, "validation", configProblem);
+  const existing = await db.savedView.count({ where: { projectId: id, userId: auth.user.id } });
+  if (existing >= MAX_VIEWS_PER_USER) {
+    return fail(400, "validation", `You already have the maximum ${MAX_VIEWS_PER_USER} saved views in this project.`);
+  }
   const view = await db.savedView.create({
     data: {
       projectId: id, userId: auth.user.id,

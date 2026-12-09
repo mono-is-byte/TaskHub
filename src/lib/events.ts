@@ -64,6 +64,32 @@ export function subscribeGlobal(cb: (e: GlobalEvent) => void): () => void {
   return () => emitter.off("global", cb);
 }
 
+/** Project id carried by a global event, or null for a genuinely global one. */
+export function globalEventProjectId(e: Pick<GlobalEvent, "type" | "payload">): string | null {
+  const payload = e.payload;
+  if (payload && typeof payload === "object" && "projectId" in payload) {
+    const id = (payload as { projectId?: unknown }).projectId;
+    if (typeof id === "string" && id.length > 0) return id;
+  }
+  return null;
+}
+
+/**
+ * Tenant isolation for the global stream: a subscriber may only receive an
+ * event for a project it is a member of. `allowedProjectIds` is null for a
+ * Super Admin (all projects). Project-namespaced events without a projectId
+ * are rejected instead of guessed.
+ */
+export function canReceiveGlobalEvent(
+  e: Pick<GlobalEvent, "type" | "payload">,
+  allowedProjectIds: Set<string> | null,
+): boolean {
+  const projectId = globalEventProjectId(e);
+  if (projectId) return allowedProjectIds === null || allowedProjectIds.has(projectId);
+  return !e.type.startsWith("project:");
+}
+
+
 export function currentSeq(): number {
   return seq;
 }

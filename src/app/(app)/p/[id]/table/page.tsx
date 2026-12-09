@@ -885,6 +885,9 @@ export default function TablePage() {
   // Export: when exactly one selection is active, include it (server expects single values); "all"/multiple treated as no filter for export.
   const exportQuery = (() => {
     const q = new URLSearchParams();
+    // Send the columns the table is showing (same order, same hidden set) so the
+    // workbook never contains fields the table itself hides.
+    q.set("cols", visible.join(","));
     if (fSearch.trim()) q.set("q", fSearch.trim());
     if (fAssigneeIds.length === 1) q.set("assignee", fAssigneeIds[0]);
     if (!assignedByAll) {

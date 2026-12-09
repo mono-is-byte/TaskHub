@@ -4,9 +4,26 @@ import { audit, sha256 } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { randomBytes } from "crypto";
 import { hashPassword, passwordProblems } from "@/lib/password";
-import { rateLimit } from "@/lib/rateLimit";
+import { rateLimit, rateLimitShared } from "@/lib/rateLimit";
 
 const ForgotBody = z.object({ identifier: z.string().min(1).max(200) });
+
+const FORGOT_WINDOW_MS = 15 * 60 * 1000;
+
+/**
+ * Prefer the SHARED (database) limiter so a multi-instance/serverless
+ * deployment cannot bypass the cap by hitting different instances. If the
+ * database rejects the counter table (read-only credentials, unexpected
+ * driver), fall back to the in-process limiter instead of failing open.
+ */
+async function forgotRateLimit(key: string, max: number) {
+  try {
+    return await rateLimitShared(db, key, max, FORGOT_WINDOW_MS);
+  } catch (e) {
+    console.error("[rateLimit] shared counter unavailable, using in-process fallback:", e);
+    return rateLimit(key, max, FORGOT_WINDOW_MS);
+  }
+}
 
 // Forgot password: issues an emailed link when SMTP is configured,
 // otherwise instructs the user to ask an admin (admin-triggered reset).
@@ -19,9 +36,11 @@ export async function POST(req: Request) {
   // Abuse guard: 5 requests per identifier and 20 per IP per 15 minutes.
   // When limited we return the same generic response, so the limiter cannot be
   // used to discover whether an account exists.
-  const idAllowed = rateLimit(`forgot:id:${identifier}`, 5, 15 * 60 * 1000).ok;
-  const ipAllowed = rateLimit(`forgot:ip:${clientIp(req)}`, 20, 15 * 60 * 1000).ok;
-  if (!idAllowed || !ipAllowed) return ok({ sent: true });
+  const [idRes, ipRes] = await Promise.all([
+    forgotRateLimit(`forgot:id:${identifier}`, 5),
+    forgotRateLimit(`forgot:ip:${clientIp(req)}`, 20),
+  ]);
+  if (!idRes.ok || !ipRes.ok) return ok({ sent: true });
   const user = await db.user.findFirst({
     where: { OR: [{ email: identifier }, { username: identifier }] },
   });

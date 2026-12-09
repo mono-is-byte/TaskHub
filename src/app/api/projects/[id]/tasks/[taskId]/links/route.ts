@@ -3,19 +3,16 @@ import { fail, ok, readJson, requireMember } from "@/lib/api";
 import { db } from "@/lib/db";
 import { taskKey } from "@/lib/db";
 import { publish } from "@/lib/events";
+import { deleteTaskLink, listTaskLinks } from "@/lib/taskLinks";
 
 // Task dependency links (blocks / blocked by / relates)
 export async function GET(req: Request, { params }: { params: Promise<{ id: string; taskId: string }> }) {
   const { id, taskId } = await params;
   const auth = await requireMember(req, id, "view_project");
   if ("response" in auth) return auth.response;
-  const links = await db.taskLink.findMany({
-    where: { OR: [{ fromId: taskId }, { toId: taskId }] },
-    include: {
-      from: { select: { id: true, serial: true, title: true, projectId: true } },
-      to: { select: { id: true, serial: true, title: true, projectId: true } },
-    },
-  });
+  // Project scope: a task id from another project must not expose its links.
+  const links = await listTaskLinks(db, id, taskId);
+  if (!links) return fail(404, "not_found", "Task not found.");
   const project = await db.project.findUnique({ where: { id } });
   const keys: Record<string, string> = {};
   for (const l of links) {
@@ -62,7 +59,9 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const url = new URL(req.url);
   const toId = url.searchParams.get("toId");
   if (!toId) return fail(400, "validation", "toId query param required.");
-  await db.taskLink.deleteMany({ where: { fromId: taskId, toId } });
+  // Both endpoints must belong to this project before anything is deleted.
+  const result = await deleteTaskLink(db, id, taskId, toId);
+  if (!result) return fail(404, "not_found", "Task not found.");
   publish(id, "task_updated", { id: taskId, changes: ["dependency"] });
   return ok({ removed: true });
 }

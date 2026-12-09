@@ -93,8 +93,15 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   return ok({ avatarUrl: null });
 }
 
-/** Serves the database-backed avatar (serverless storage). Unknown → 404. */
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+/**
+ * Serves the database-backed avatar (serverless storage). Unknown → 404.
+ * Requires a session: avatars are workspace data, not a public CDN asset. The
+ * response is private-cacheable because the URL carries a `?v=` stamp that
+ * changes on every upload.
+ */
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser(req);
+  if ("response" in auth) return auth.response;
   const { id } = await params;
   const avatar = await db.userAvatar.findUnique({
     where: { userId: id },
@@ -104,10 +111,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   return new Response(new Uint8Array(avatar.bytes), {
     headers: {
       "Content-Type": avatar.mimeType,
-      // The stored URL carries a ?v= stamp that changes on every upload, so the
-      // response is immutable — `s-maxage` lets Vercel's CDN cache it too, which
-      // keeps avatar loads from hitting the function/database on every request.
-      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
+      // Private: only the authenticated user's browser may keep it. The stored
+      // URL's ?v= stamp changes on every upload, so it is safe to cache.
+      "Cache-Control": "private, max-age=31536000, immutable",
     },
   });
 }
