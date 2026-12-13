@@ -11,6 +11,11 @@ Release sections will be added here as versions are tagged.
 
 ### Added
 
+- **Public landing page** at `/` for signed-out visitors (signed-in users still get the
+  dashboard), with `robots.txt`, `sitemap.xml`, canonical/OG/Twitter metadata and JSON-LD.
+  A follow-up redesign (split hero with live board/workload mock, bordered section panels,
+  sticky header with the original full logo and a scroll-aware pill nav) is implemented
+  locally and awaiting owner commit/deploy.
 - **Audit Log mobile card view** (`< 640px`): compact cards showing all 5 fields (Time,
   Actor, Action, Entity, Change) with color-coded action pills, avatar with initial,
   entity username display, and expandable Change details. Desktop (`≥ 640px`) unchanged.

@@ -1,5 +1,5 @@
 # TaskHub – Project Quality Log
-Last updated: 2026-12-09 | Version/commit: e96aa650 (main, local workspace has uncommitted changes)
+Last updated: 2026-12-13 | Version/commit: 53adc20 (main; landing redesign uncommitted locally)
 
 > Reorganized per maintenance protocol. All original entries preserved verbatim in [Appendix A](#appendix-a--preserved-original-log-verbatim). IDs in sections 2-6 are permanent; legacy SEC/BUG/IMP/TEST/HB IDs are cross-referenced.
 
@@ -7,17 +7,19 @@ Last updated: 2026-12-09 | Version/commit: e96aa650 (main, local workspace has u
 
 | Category | Total | Done | In progress | Open |
 |---|---:|---:|---:|---:|
-| Features | 26 | 26 | 0 | 0 |
-| Bugs | 27 | 26 | 0 | 1 |
-| Issues | 7 | 0 | 0 | 7 |
+| Features | 27 | 27 | 0 | 0 |
+| Bugs | 28 | 27 | 0 | 1 |
+| Issues | 7 | 1 | 0 | 6 |
 | Refactors | 12 | 12 | 0 | 0 |
 
-Quality health: No open critical bugs in the current codebase; 318/318 tests pass and build is clean. Biggest risks are the documented live URL (2026-12-09 build) missing the new SEO routes until the owner deploys, BUG-012 (owner decision on live role-data drift), un-run Turso migration for member overrides, and missing browser end-to-end checks for new Permissions dialog/SEC-010/SEC-011 negative paths.
+Quality health: No open critical bugs in the current codebase; 318/318 tests pass and build is clean. Biggest risks are the uncommitted landing redesign awaiting owner review/commit/deploy, BUG-012 (owner decision on live role-data drift), un-run Turso migration for member overrides, and missing browser end-to-end checks for new Permissions dialog/SEC-010/SEC-011 negative paths.
 
 ## 2. Timeline (newest first)
 
 | Date | Type | ID | What changed (1 line) | Files/Area | Status |
 |---|---|---|---|---|---|
+| 2026-12-13 | Feature | F-027 | Landing page redesign restored to split-hero design (live board/workload mock, bordered section panels, icon cards) with alignment polish; sticky header scrollspy via next/script (click jump + scroll highlight, original full logo) | SEO / App shell | ✅ Done (local, uncommitted) |
+| 2026-12-13 | Fix | B-028 | Landing nav scrollspy caused hydration mismatch and React raw-script error | SEO / App shell | ✅ Verified |
 | 2026-12-13 | Feature | F-026 | Public landing page at `/` for signed-out visitors (dashboard unchanged when signed in) + `robots.txt`, `sitemap.xml`, canonical metadata/OG/Twitter, JSON-LD | SEO / App shell | ✅ Done |
 | 2026-12-09 | Fix | B-027 | Workload showed 0h for everyone (columns started at the current week; ON-day exceptions dropped); weeks now follow task dates and hours spread by date+time over working days | Workload | ✅ Done |
 | 2026-12-01 | Refactor | R-012 | Reorganized quality log into permanent lifetime structure; preserved all prior entries | docs/PROJECT_QUALITY_LOG.md | ✅ Done |
@@ -76,7 +78,8 @@ Quality health: No open critical bugs in the current codebase; 318/318 tests pas
 | F-023 | PWA, sidebar/mobile drawer, logo/footer, workspaces rename | UI / PWA | 2026-11-09 | ✅ Done | Confirmed by git history/CHANGELOG. |
 | F-024 | Audit Log mobile cards, dashboard consistency, Next.js 16.4.6 | Audit Log / Dashboard | 2026-11-23 | ✅ Done | Confirmed by PLAN/CHANGELOG. |
 | F-025 | Dashboard Month/Year filter uses Task.startDate | Dashboard | 2026-11-30 | ✅ Done | MAP-8 corrected via app API; verified 20/20. |
-| F-026 | SEO discoverability: public landing page + crawl scaffolding | SEO / App shell | 2026-12-13 | ✅ Done | `src/app/welcome/page.tsx` served at `/` for signed-out visitors via `src/proxy.ts` (dashboard unchanged when signed in); `robots.ts`, `sitemap.ts`, metadata/OG/Twitter, JSON-LD; needs live deploy + Search Console submission. |
+| F-026 | SEO discoverability: public landing page + crawl scaffolding | SEO / App shell | 2026-12-13 | ✅ Done | `src/app/welcome/page.tsx` served at `/` for signed-out visitors via `src/proxy.ts` (dashboard unchanged when signed in); `robots.ts`, `sitemap.ts`, metadata/OG/Twitter, JSON-LD. Deployed and verified live 2026-12-13 (commit 53adc20); Search Console URL-prefix property verified via HTML tag, sitemap.xml submitted (Success). |
+| F-027 | Landing redesign + sticky scrollspy header | SEO / App shell | 2026-12-13 | ✅ Done (local) | Split-hero design with live board/workload mock, bordered section panels and icon cards in `src/app/welcome/page.tsx`; original full logo in sticky header, pill nav (Views to Self-hosted) jumps on click and highlights on scroll (`next/script` afterInteractive, deferred init, `suppressHydrationWarning` on links); alignment/spacing polished at 1440/768/375; 318/318 tests + build pass; owner commit/deploy pending. A centered-hero/dark-band variant was tried and reverted same day. |
 
 ## 4. Bugs
 
@@ -109,6 +112,7 @@ Quality health: No open critical bugs in the current codebase; 318/318 tests pas
 | B-025 | Audit history pruned after 25 events (BUG-009) | Low | 2026-11-30 | 2026-12-01 | Hardcoded retention | Default 200, configurable `AUDIT_RETENTION`, min 25 | ✅ Verified |
 | B-026 | Live role data drift in local DB (BUG-012) | Medium | 2026-11-30 | — | Historical/manual role data divergence | No auto-fix; owner decision required before normalizing live data | 🐞 Open |
 | B-027 | Workload planned hours always 0h; ON-day exceptions ignored | High | 2026-12-09 | 2026-12-09 | Week columns only started at the current week (all tasks were older), and the holiday feed's exception strings didn't match the helper's expected shape | Weeks now span task dates + current week; task dates read exactly like Board/Table; time-weighted split over working days; 27 workload tests | ✅ Verified |
+| B-028 | Landing scrollspy hydration mismatch + raw script-tag error | Medium | 2026-12-13 | 2026-12-13 | Inline script added `thl-nav-active` before hydration; React does not execute raw script tags rendered by components | Switched to `next/script` (afterInteractive, init deferred to window load) + `suppressHydrationWarning` on nav links; click jump and scroll highlight verified in browser; 318/318 tests + build pass | ✅ Verified |
 
 ## 5. Issues & Technical Debt
 
@@ -120,7 +124,7 @@ Quality health: No open critical bugs in the current codebase; 318/318 tests pas
 | I-004 | Central response sanitization not universal (IMP-002) | Future endpoints may leak hidden fields if missed | 2026-11-30 | API / Security | Add shared serializer/sanitizer layer for all outputs | 🐞 Open |
 | I-005 | Dashboard year options hardcoded/range-based behavior (IMP-003) | UX may drift from real data range | 2026-11-30 | Dashboard | Derive years from actual task start dates with planning range | 🐞 Open |
 | I-006 | Docs helper names outdated (`getUserMembership`/`requireProjectPermission`) (IMP-005) | Developer confusion / onboarding friction | 2026-11-30 | Docs | Update docs to real helper names and flows | 🐞 Open |
-| I-007 | Docs still list the retired live URL `https://its-task-tracker.vercel.app` (`DEPLOYMENT_NOT_FOUND`, verified 2026-12-13); the working deployment is `https://its-taskhub.vercel.app` but runs the 2026-12-09 build without the new SEO routes | Confusing bookmarks/docs; Google has nothing to index until the new build ships | 2026-12-13 | Ops / Deployment | Owner: update docs URLs, deploy latest build, set `APP_URL`, then verify `robots.txt`/`sitemap.xml` and submit the sitemap in Search Console | 🐞 Open |
+| I-007 | Docs still list the retired live URL `https://its-task-tracker.vercel.app` (`DEPLOYMENT_NOT_FOUND`, verified 2026-12-13); the working deployment is `https://its-taskhub.vercel.app` (SEO routes deployed and verified live 2026-12-13) | Confusing bookmarks/docs; Google has nothing to index until the new build ships | 2026-12-13 | Ops / Deployment | Owner: update docs URLs, deploy latest build, set `APP_URL`, then verify `robots.txt`/`sitemap.xml` and submit the sitemap in Search Console | ✅ Done |
 
 ## 6. Refactors & Optimizations
 
@@ -143,6 +147,7 @@ Quality health: No open critical bugs in the current codebase; 318/318 tests pas
 
 | Date | Check (build, lint, manual test, review) | Result | Notes |
 |---|---|---|---|
+| 2026-12-13 | `tsc --noEmit`, `npm test`, `npm run build` + browser checks (landing nav click/scroll, 1440/768/375 layouts) | ✅ Pass | 318/318 tests; production build clean; landing redesign local-only pending owner commit/deploy. |
 | 2026-12-01 | `npx.cmd tsc --noEmit` | ✅ Pass | Clean after Session 4 fixes. |
 | 2026-12-01 | `npm.cmd test` | ✅ Pass | 291 tests passed, 20 files. |
 | 2026-12-01 | `npm.cmd run build` | ✅ Pass | Next.js production build clean; overrides route compiled. |

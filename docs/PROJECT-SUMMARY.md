@@ -7,13 +7,15 @@ automation rules, notifications, audit logging, and Excel/PDF export.
 
 Single-tenant: one deployment = one organisation. Not multi-tenant SaaS.
 
-- **Repo root:** `...:\GitHub\Task-Tracker`
+- **Repo root:** `D:\GitHub\TaskHub`
 - **Live URL:** `https://its-taskhub.vercel.app` — the previous domain
-  `https://its-task-tracker.vercel.app` now returns `DEPLOYMENT_NOT_FOUND`. Verified healthy on
-  2026-12-13 (dashboard loads, login works); the deployment itself is still the 2026-12-09 build,
-  so newer routes (`/robots.txt`, `/sitemap.xml`, the public landing page) ship on the next deploy.
-  The live build is still the **2026-10-25** deployment; the current tree contains newer
-  UI/security work that has not been pushed yet.
+  `https://its-task-tracker.vercel.app` now returns `DEPLOYMENT_NOT_FOUND`. The SEO
+  release (public landing page at `/` for signed-out visitors, `robots.txt`,
+  `sitemap.xml`, canonical/OG/Twitter metadata, JSON-LD) is deployed and verified
+  live (commit `53adc20`, 2026-12-13); Google Search Console ownership is verified
+  and `sitemap.xml` was submitted successfully. The local tree additionally has an
+  uncommitted landing-page redesign that has not been pushed or deployed yet - the
+  owner commits and deploys manually.
 
 ---
 

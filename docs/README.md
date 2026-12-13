@@ -151,6 +151,11 @@ would be regenerated for the new database.
   the shared task store so status/tester changes appear without a reload), estimate vs actual,
   and overdue - exportable to PDF.
 - **Archive** is a filtered view of Done tasks, not a separate store.
+- **Public landing page** at `/` for signed-out visitors (signed-in users still land on
+  the dashboard): a real board/workload mock with the sticky header nav (Views to
+  Self-hosted) that jumps on click and highlights the section in view while scrolling;
+  `robots.txt`, `sitemap.xml` and canonical/OG metadata make it crawlable. There is no
+  public sign-up - accounts are created by administrators.
 
 ### 🔐 Workflow, roles & permissions
 - Custom **statuses**, **transitions** and **workflow** per project, editable in Settings:

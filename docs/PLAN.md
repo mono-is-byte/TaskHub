@@ -615,3 +615,22 @@ later from a new migration if needed.
   scope for all cards/lists/charts. Dead code removed, stat cards refactored to config map.
 - **Next.js 16.4.6** security update applied to `package.json` and lockfile.
 - Verification: `tsc --noEmit` clean; **256/256 tests (19 files)**; `npm run build` clean.
+
+## Phase 18 — Public landing page + SEO, then landing redesign (2026-12-13)
+
+- **SEO release (deployed, commit `53adc20`):** public landing at `/` for signed-out
+  visitors (`src/app/welcome/page.tsx` via `src/proxy.ts`, dashboard unchanged when
+  signed in), `robots.ts` (disallow `/welcome`), `sitemap.ts` (single `/` entry),
+  canonical/OG/Twitter metadata + JSON-LD in `layout.tsx`, Google verification meta.
+  Verified live + Search Console (URL-prefix property verified, sitemap Success).
+- **Landing redesign (local, uncommitted):** split hero with real board/workload mock,
+  bordered section panels (Views, Workflow, Time, Reports, Collaboration, Platform,
+  Self-hosted), sticky blurred header with the original full logo
+  (`/logo/taskhub-full.svg`) and pill nav (Views to Self-hosted) whose scrollspy
+  (`next/script` afterInteractive, deferred init, `suppressHydrationWarning` on links)
+  highlights the section in view and jumps on click with `scroll-mt` clearance.
+  Alignment/spacing polished at 1440/768/375; 318/318 tests + build pass. Owner
+  reviews, commits and deploys manually.
+- A centered-hero / dark-band variant matching an external reference mock was
+  implemented and then reverted the same day at owner request; the split-hero panel
+  design above remains current.
