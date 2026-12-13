@@ -34,6 +34,10 @@ export const metadata: Metadata = {
   creator: SITE_NAME,
   publisher: SITE_NAME,
   robots: { index: true, follow: true },
+  // Google Search Console ownership check for https://its-taskhub.vercel.app/
+  // (URL-prefix property). Keep this tag in place: removing it un-verifies the
+  // property and Search Console stops reporting.
+  verification: { google: "KiMUWsyrOC4WXI4x22CsTP0q4y7DU80PXUc2r-XYQW4" },
   openGraph: {
     type: "website",
     url: "/",
