@@ -8,8 +8,10 @@ automation rules, notifications, audit logging, and Excel/PDF export.
 Single-tenant: one deployment = one organisation. Not multi-tenant SaaS.
 
 - **Repo root:** `...:\GitHub\Task-Tracker`
-- **Live URL:** `https://its-task-tracker.vercel.app` — verified healthy on 2026-10-24:
-  function region `bom1` (Mumbai), Turso reachable, `/api/auth/me` TTFB ~185 ms.
+- **Live URL:** `https://its-taskhub.vercel.app` — the previous domain
+  `https://its-task-tracker.vercel.app` now returns `DEPLOYMENT_NOT_FOUND`. Verified healthy on
+  2026-12-13 (dashboard loads, login works); the deployment itself is still the 2026-12-09 build,
+  so newer routes (`/robots.txt`, `/sitemap.xml`, the public landing page) ship on the next deploy.
   The live build is still the **2026-10-25** deployment; the current tree contains newer
   UI/security work that has not been pushed yet.
 
@@ -428,7 +430,7 @@ otherwise `turso:migrate` and `pretest.mjs` diverge.
     (suite is now 256), build — all green. All three migrations are applied to Turso
     (production 23/23 on 2026-10-31).
 
-Verified live on `https://its-task-tracker.vercel.app` (2026-10-24):
+Verified live on `https://its-taskhub.vercel.app` (2026-12-13):
 
 | Probe | Result |
 |---|---|

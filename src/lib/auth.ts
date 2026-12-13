@@ -3,8 +3,9 @@ import type { PrismaClient, User } from "@prisma/client";
 import { generateTempPassword, hashPassword, passwordProblems, verifyPassword } from "./password";
 import { USERNAME_CHANGE_DAILY_LIMIT, usernameProblems } from "./accountRules";
 import { audit } from "./audit";
+import { COOKIE_NAME } from "./sessionCookie";
 
-export const COOKIE_NAME = "tt_session";
+export { COOKIE_NAME };
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12h
 const REMEMBER_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30d
 export const IDLE_TTL_MS = 2 * 60 * 60 * 1000; // 2h idle

@@ -7,17 +7,18 @@ Last updated: 2026-12-09 | Version/commit: e96aa650 (main, local workspace has u
 
 | Category | Total | Done | In progress | Open |
 |---|---:|---:|---:|---:|
-| Features | 25 | 25 | 0 | 0 |
+| Features | 26 | 26 | 0 | 0 |
 | Bugs | 27 | 26 | 0 | 1 |
-| Issues | 6 | 0 | 0 | 6 |
+| Issues | 7 | 0 | 0 | 7 |
 | Refactors | 12 | 12 | 0 | 0 |
 
-Quality health: No open critical bugs in the current codebase; 313/313 tests pass and build is clean. Biggest risks are BUG-012 (owner decision on live role-data drift), un-run Turso migration for member overrides, and missing browser end-to-end checks for new Permissions dialog/SEC-010/SEC-011 negative paths.
+Quality health: No open critical bugs in the current codebase; 318/318 tests pass and build is clean. Biggest risks are the documented live URL (2026-12-09 build) missing the new SEO routes until the owner deploys, BUG-012 (owner decision on live role-data drift), un-run Turso migration for member overrides, and missing browser end-to-end checks for new Permissions dialog/SEC-010/SEC-011 negative paths.
 
 ## 2. Timeline (newest first)
 
 | Date | Type | ID | What changed (1 line) | Files/Area | Status |
 |---|---|---|---|---|---|
+| 2026-12-13 | Feature | F-026 | Public landing page at `/` for signed-out visitors (dashboard unchanged when signed in) + `robots.txt`, `sitemap.xml`, canonical metadata/OG/Twitter, JSON-LD | SEO / App shell | ✅ Done |
 | 2026-12-09 | Fix | B-027 | Workload showed 0h for everyone (columns started at the current week; ON-day exceptions dropped); weeks now follow task dates and hours spread by date+time over working days | Workload | ✅ Done |
 | 2026-12-01 | Refactor | R-012 | Reorganized quality log into permanent lifetime structure; preserved all prior entries | docs/PROJECT_QUALITY_LOG.md | ✅ Done |
 | 2026-12-01 | Fix | B-022 | Implemented IMP-001 individual per-member project overrides with anti-escalation | Roles & Permissions | ✅ Done |
@@ -75,6 +76,7 @@ Quality health: No open critical bugs in the current codebase; 313/313 tests pas
 | F-023 | PWA, sidebar/mobile drawer, logo/footer, workspaces rename | UI / PWA | 2026-11-09 | ✅ Done | Confirmed by git history/CHANGELOG. |
 | F-024 | Audit Log mobile cards, dashboard consistency, Next.js 16.4.6 | Audit Log / Dashboard | 2026-11-23 | ✅ Done | Confirmed by PLAN/CHANGELOG. |
 | F-025 | Dashboard Month/Year filter uses Task.startDate | Dashboard | 2026-11-30 | ✅ Done | MAP-8 corrected via app API; verified 20/20. |
+| F-026 | SEO discoverability: public landing page + crawl scaffolding | SEO / App shell | 2026-12-13 | ✅ Done | `src/app/welcome/page.tsx` served at `/` for signed-out visitors via `src/proxy.ts` (dashboard unchanged when signed in); `robots.ts`, `sitemap.ts`, metadata/OG/Twitter, JSON-LD; needs live deploy + Search Console submission. |
 
 ## 4. Bugs
 
@@ -118,6 +120,7 @@ Quality health: No open critical bugs in the current codebase; 313/313 tests pas
 | I-004 | Central response sanitization not universal (IMP-002) | Future endpoints may leak hidden fields if missed | 2026-11-30 | API / Security | Add shared serializer/sanitizer layer for all outputs | 🐞 Open |
 | I-005 | Dashboard year options hardcoded/range-based behavior (IMP-003) | UX may drift from real data range | 2026-11-30 | Dashboard | Derive years from actual task start dates with planning range | 🐞 Open |
 | I-006 | Docs helper names outdated (`getUserMembership`/`requireProjectPermission`) (IMP-005) | Developer confusion / onboarding friction | 2026-11-30 | Docs | Update docs to real helper names and flows | 🐞 Open |
+| I-007 | Docs still list the retired live URL `https://its-task-tracker.vercel.app` (`DEPLOYMENT_NOT_FOUND`, verified 2026-12-13); the working deployment is `https://its-taskhub.vercel.app` but runs the 2026-12-09 build without the new SEO routes | Confusing bookmarks/docs; Google has nothing to index until the new build ships | 2026-12-13 | Ops / Deployment | Owner: update docs URLs, deploy latest build, set `APP_URL`, then verify `robots.txt`/`sitemap.xml` and submit the sitemap in Search Console | 🐞 Open |
 
 ## 6. Refactors & Optimizations
 
@@ -530,7 +533,7 @@ Evidence classifications used below: **Confirmed** = direct documentation/sessio
 | Project | TaskHub / self-hosted Jira-like task tracker | `docs/README.md`, `docs/PROJECT-SUMMARY.md`; Confirmed |
 | Repository | `mono-is-byte/TaskHub` (older docs call it `Task-Tracker`) | user brief + `CLEANUP_REPORT.md`; Partially Confirmed |
 | Stack | Next.js 16 App Router, React 19, TypeScript 7, Prisma 7, SQLite/better-sqlite3 + libSQL/Turso, Tailwind 4, Vitest 5 | `package.json`, `PROJECT-SUMMARY.md`; Confirmed |
-| Live URL | `https://its-task-tracker.vercel.app` | `PROJECT-SUMMARY.md:11`; Confirmed |
+| Live URL | `https://its-taskhub.vercel.app` (old `its-task-tracker` domain returns `DEPLOYMENT_NOT_FOUND`) | HTTP check 2026-12-13; Confirmed |
 | Live build as of 2026-11-23 | still 2026-10-25 deployment; current tree uncommitted/unpushed | `PROJECT-SUMMARY.md:13,443-445`; Confirmed |
 | No tagged releases | everything recorded as Unreleased | `CHANGELOG.md:6-8`; Confirmed |
 | Paused work | slow-load / realtime status-refresh, paused by owner 2026-10-31 | `PROJECT-SUMMARY.md:448`, `CLEANUP_REPORT.md:92`; Confirmed |
